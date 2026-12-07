@@ -9,6 +9,8 @@
 
 5. [> Supra equivalent command for create-resource-account](#ISSUE-SUMMARY-Supra-equivalent-command-for)
 
+6. [> Docker Registry "Unauthenticated request"](#ISSUE-SUMMARY-Docker-Registry-Unauthenticated-request)
+
 ![-----------------------------------------------------](https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png)
 
 NOTE: Follow the format below to get started with reporting the issues!
@@ -81,7 +83,7 @@ supra
 When running the following command:
 
 ```PowerShell
-docker run --name supra_cli -v <YOUR_PATH>:/supra/configs -e SUPRA_HOME=/supra/configs --net=host -itd asia-docker.pkg.dev/supra-devnet-misc/supra-testnet/validator-node:v6.3.0
+docker run --name supra_cli -v <YOUR_PATH>:/supra/configs -e SUPRA_HOME=/supra/configs --net=host -itd supraoracles/supra-testnet-validator-node:v10.0.6
 ```
 
 You may encounter the error:
@@ -96,7 +98,7 @@ Ensure Docker Desktop is running before executing the command
 Once Docker is running, retry the command.
 
 ```PowerShell
-docker run --name supra_cli -v <YOUR_PATH>:/supra/configs -e SUPRA_HOME=/supra/configs --net=host -itd asia-docker.pkg.dev/supra-devnet-misc/supra-testnet/validator-node:v6.3.0
+docker run --name supra_cli -v <YOUR_PATH>:/supra/configs -e SUPRA_HOME=/supra/configs --net=host -itd supraoracles/supra-testnet-validator-node:v10.0.6
 ```
 
 If the issue persists: - Confirm your Docker installation is complete. - Check that the Docker service is properly configured to start.
@@ -110,5 +112,27 @@ aptos move create-resource-account-and-publish-package
 ```
 ### ➥ SOLUTION SUMMARY:
 We don't have a CLI command for this directly, you call the create_resource_account function manually, here is the GitHub ref to check its execution: https://github.com/Entropy-Foundation/aptos-core/blob/dev/aptos-move/framework/supra-framework/sources/resource_account.move
+
+![-----------------------------------------------------](https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png)
+
+## ISSUE SUMMARY: Docker Registry "Unauthenticated request"
+
+When pulling the validator-node image from the Google Artifact Registry, you may encounter the error:
+
+```
+Error response from daemon: error from registry: Unauthenticated request. Unauthenticated requests do not have permission "artifactregistry.repositories.downloadArtifacts" on resource "projects/supra-devnet-misc/locations/asia/repositories/supra-testnet" (or it may not exist)
+```
+
+### ➥ SOLUTION SUMMARY:
+- The Google Artifact Registry `asia-docker.pkg.dev/supra-devnet-misc/supra-testnet` is private: unauthenticated pulls are denied, so Docker cannot download the image from there. Authenticating does not help unless Supra grants access to that registry.
+- Use the public Docker Hub image instead:
+
+```PowerShell
+docker run --name supra_cli -v <YOUR_PATH>:/supra/configs -e SUPRA_HOME=/supra/configs --net=host -itd supraoracles/supra-testnet-validator-node:v10.0.6
+```
+
+- The same public image is already used by `Scripts/cli/compose.yaml` (`supraoracles/supra-testnet-validator-node:v10.0.6`).
+
+> NOTE: Only Supra can fix this at the source — by making the Artifact Registry public or by updating the official docs at docs.supra.com to point to the public Docker Hub image. See issue #4.
 
 ![-----------------------------------------------------](https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png)
